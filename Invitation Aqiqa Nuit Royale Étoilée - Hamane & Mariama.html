@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aqiqa • Nuit Royale Étoilée | Hamane & Mariama</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Amiri & Tajawal (Arabe) | Cinzel, Playfair Display & Montserrat (Français) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sapphire-deep: #040918;
+      --sapphire-navy: #081530;
+      --sapphire-mid: #0E234D;
+      --sapphire-glow: #1A3A78;
+      --gold-24k: #E5C158;
+      --gold-champagne: #F8E7B9;
+      --gold-antique: #B38A2E;
+      --ivory: #FCF9F2;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #102554 0%, #061028 45%, #030712 100%);
+      color: var(--ivory);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-royal { font-family: 'Cinzel', serif; }
+    .font-fr-title { font-family: 'Playfair Display', serif; }
+    .font-ar-title { font-family: 'Amiri', serif; }
+    .font-ar-body { font-family: 'Tajawal', sans-serif; }
+
+    /* Effet de feuille d'or 24k animée (Shimmer sweep) */
+    .gold-foil-text {
+      background: linear-gradient(
+        110deg,
+        #b38a2e 0%,
+        #e5c158 22%,
+        #fff6d6 45%,
+        #d4af37 65%,
+        #fff1be 82%,
+        #b38a2e 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: goldShimmer 6s linear infinite;
+    }
+
+    @keyframes goldShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    .bg-gold-metallic {
+      background: linear-gradient(135deg, #B38A2E 0%, #F8E7B9 45%, #D4AF37 70%, #9E7620 100%);
+    }
+
+    /* ==================== CANVAS FOND ÉTOILÉ & CONFETTIS ==================== */
+    #stars-canvas, #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #stars-canvas { z-index: 1; }
+    #fx-canvas { z-index: 60; }
+
+    /* ==================== PORTES DU PALAIS EN 3D (ENTRANCE) ==================== */
+    #palace-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      perspective: 1800px;
+      overflow: hidden;
+      display: flex;
+      transition: opacity 0.9s ease 0.7s, visibility 0.9s ease 0.7s;
+    }
+
+    #palace-stage.doors-open {
+      pointer-events: none;
+    }
+    #palace-stage.stage-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .palace-door {
+      position: relative;
+      width: 50%;
+      height: 100%;
+      background:
+        radial-gradient(circle at center, rgba(26, 58, 120, 0.55) 0%, rgba(5, 12, 30, 0.98) 100%);
+      transform-style: preserve-3d;
+      transition: transform 1.7s cubic-bezier(0.22, 1, 0.36, 1), filter 1.2s ease;
+      overflow: hidden;
+      border-bottom: 2px solid rgba(229, 193, 88, 0.45);
+      border-top: 2px solid rgba(229, 193, 88, 0.45);
+    }
+
+    .door-left {
+      transform-origin: left center;
+      border-right: 1.5px solid rgba(229, 193, 88, 0.7);
+      box-shadow: inset -25px 0 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .door-right {
+      transform-origin: right center;
+      border-left: 1.5px solid rgba(229, 193, 88, 0.7);
+      box-shadow: inset 25px 0 60px rgba(0, 0, 0, 0.85);
+    }
+
+    #palace-stage.doors-open .door-left {
+      transform: rotateY(-108deg);
+      filter: brightness(0.6);
+    }
+
+    #palace-stage.doors-open .door-right {
+      transform: rotateY(108deg);
+      filter: brightness(0.6);
+    }
+
+    /* Moucharabieh / Latticework islamique en SVG */
+    .moucharabieh-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.28;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E5C158' stroke-width='0.9'%3E%3Cpath d='M40 0l10 30 30 10-30 10-10 30-10-30L0 40l30-10z'/%3E%3Ccircle cx='40' cy='40' r='16'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Lueur dorée derrière les portes lors de l'ouverture */
+    #portal-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      background: radial-gradient(circle at center, rgba(248, 231, 185, 0.55) 0%, rgba(229, 193, 88, 0.15) 35%, transparent 70%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+    }
+    #portal-glow.flash {
+      opacity: 1;
+    }
+
+    /* Sceau octogonal 3D central */
+    #seal-wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #seal-wrapper.burst {
+      opacity: 0;
+      transform: scale(1.45);
+    }
+
+    .seal-btn {
+      pointer-events: auto;
+      position: relative;
+      width: 156px;
+      height: 156px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: none;
+      border: none;
+      outline: none;
+      transition: transform 0.35s ease;
+    }
+    .seal-btn:hover { transform: scale(1.06); }
+    .seal-btn:active { transform: scale(0.95); }
+
+    /* Anneaux de halo pulsants */
+    .halo-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(229, 193, 88, 0.45);
+      animation: haloPulse 3s ease-out infinite;
+    }
+    .halo-ring-2 {
+      inset: -28px;
+      animation-delay: 1.5s;
+    }
+    @keyframes haloPulse {
+      0% { transform: scale(0.85); opacity: 0.7; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    /* ==================== LANTERNES MAROCAINES SUSPENDUES ==================== */
+    .lantern-swing-left {
+      transform-origin: top center;
+      animation: swayLeft 5.4s ease-in-out infinite;
+    }
+    .lantern-swing-right {
+      transform-origin: top center;
+      animation: swayRight 6.2s ease-in-out infinite;
+    }
+    @keyframes swayLeft {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    @keyframes swayRight {
+      0%, 100% { transform: rotate(3.5deg); }
+      50% { transform: rotate(-3.5deg); }
+    }
+
+    /* ==================== CARTES GLASSMORPHIC SAPPHIRE & OR ==================== */
+    .velvet-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(14, 35, 77, 0.72) 0%, rgba(6, 16, 40, 0.88) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      box-shadow:
+        0 20px 50px -15px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 246, 214, 0.25);
+      overflow: hidden;
+    }
+
+    /* Balayage lumineux continu sur les cartes */
+    .velvet-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(248, 231, 185, 0.08), transparent);
+      transform: skewX(-22deg);
+      animation: cardSheen 9s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes cardSheen {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    /* Révélation fluide au défilement */
+    .reveal {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(28px) scale(0.98);
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0) scale(1);
+    }
+
+    /* Tuiles compte à rebours avec effet 3D */
+    .countdown-tile {
+      background: linear-gradient(180deg, rgba(20, 48, 102, 0.78) 0%, rgba(7, 17, 42, 0.95) 100%);
+      border: 1px solid rgba(229, 193, 88, 0.42);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 246, 214, 0.25);
+      transition: transform 0.25s ease;
+    }
+
+    /* Barres d'égaliseur audio */
+    .eq-bar {
+      width: 2.5px;
+      background: #F8E7B9;
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+    .audio-on .eq-bar:nth-child(1) { animation: eqBounce 0.8s ease-in-out infinite; }
+    .audio-on .eq-bar:nth-child(2) { animation: eqBounce 0.6s ease-in-out infinite 0.15s; }
+    .audio-on .eq-bar:nth-child(3) { animation: eqBounce 0.9s ease-in-out infinite 0.3s; }
+    .audio-off .eq-bar { height: 4px !important; opacity: 0.45; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 14px; }
+    }
+
+    /* Gestion dynamique des langues */
+    body[data-lang="fr"] .lang-ar { display: none !important; }
+    body[data-lang="ar"] .lang-fr { display: none !important; }
+    body[data-lang="ar"] .dir-switch { direction: rtl; }
+    body[data-lang="fr"] .dir-switch { direction: ltr; }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #B38A2E 0%, #F8E7B9 50%, #C59B27 100%);
+      color: #061028;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(229, 193, 88, 0.45);
+    }
+
+    /* Séparateur doré */
+    .royal-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 260px;
+      margin: 1.25rem auto;
+    }
+    .royal-divider::before,
+    .royal-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(229, 193, 88, 0.8), transparent);
+    }
+  </style>
+</head>
+
+<body data-lang="both" class="antialiased selection:bg-[#E5C158]/30 selection:text-white">
+
+  <!-- ==================== CANVAS D'ARRIÈRE-PLAN & EFFETS ==================== -->
+  <canvas id="stars-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div id="portal-glow"></div>
+
+  <!-- ==================== BARRE SUPÉRIEURE FLOTTANTE (SON + LANGUES) ==================== -->
+  <header class="fixed top-3 left-0 right-0 z-40 px-3 sm:px-6 flex items-center justify-between pointer-events-none">
+    <!-- Bouton Son ON/OFF avec égaliseur animé -->
+    <button id="sound-toggle-btn" type="button" aria-label="Activer ou couper le son"
+            class="pointer-events-auto audio-on flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#061028]/85 backdrop-blur-md border border-[#E5C158]/45 shadow-lg hover:border-[#F8E7B9] transition cursor-pointer">
+      <div class="flex items-end gap-[2.5px] h-[14px]">
+        <span class="eq-bar h-[8px]"></span>
+        <span class="eq-bar h-[13px]"></span>
+        <span class="eq-bar h-[6px]"></span>
+      </div>
+      <span id="sound-label" class="text-[10px] font-semibold uppercase tracking-widest text-[#F8E7B9]">Son</span>
+    </button>
+
+    <!-- Sélecteur de langue FR / FR & AR / AR -->
+    <nav class="pointer-events-auto flex items-center gap-1 p-1 rounded-full bg-[#061028]/85 backdrop-blur-md border border-[#E5C158]/45 shadow-lg">
+      <button type="button" data-set-lang="fr" class="lang-btn px-3 py-1.5 rounded-full text-[11px] text-[#F8E7B9] transition cursor-pointer">FR</button>
+      <button type="button" data-set-lang="both" class="lang-btn active px-3 py-1.5 rounded-full text-[11px] text-[#F8E7B9] transition cursor-pointer">FR &amp; عربي</button>
+      <button type="button" data-set-lang="ar" class="lang-btn px-3 py-1.5 rounded-full text-xs font-ar-body text-[#F8E7B9] transition cursor-pointer">عربي</button>
+    </nav>
+  </header>
+
+  <!-- ==================== 1. PORTES DU PALAIS EN 3D (ÉCRAN D'OUVERTURE) ==================== -->
+  <div id="palace-stage" aria-hidden="false">
+    <!-- Porte Gauche -->
+    <div class="palace-door door-left">
+      <div class="moucharabieh-bg"></div>
+      <!-- Arche dorée côté gauche -->
+      <svg class="absolute inset-y-0 right-0 h-full w-40 sm:w-56 text-[#E5C158] opacity-65 pointer-events-none" viewBox="0 0 200 800" preserveAspectRatio="none" fill="none">
+        <path d="M200 40 C110 80, 40 200, 40 400 C40 600, 110 720, 200 760" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M200 75 C130 110, 75 220, 75 400 C75 580, 130 690, 200 725" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
+      </svg>
+    </div>
+
+    <!-- Porte Droite -->
+    <div class="palace-door door-right">
+      <div class="moucharabieh-bg"></div>
+      <!-- Arche dorée côté droit -->
+      <svg class="absolute inset-y-0 left-0 h-full w-40 sm:w-56 text-[#E5C158] opacity-65 pointer-events-none" viewBox="0 0 200 800" preserveAspectRatio="none" fill="none">
+        <path d="M0 40 C90 80, 160 200, 160 400 C160 600, 90 720, 0 760" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M0 75 C70 110, 125 220, 125 400 C125 580, 70 690, 0 725" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Sceau central 3D au-dessus des portes -->
+  <div id="seal-wrapper">
+    <p class="font-ar-title text-xl sm:text-2xl gold-foil-text mb-6 tracking-wide drop-shadow-md">
+      بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+    </p>
+
+    <button id="open-palace-btn" type="button" class="seal-btn" aria-label="Ouvrir les portes du palais">
+      <span class="halo-ring"></span>
+      <span class="halo-ring halo-ring-2"></span>
+      <!-- Médaillon octogonal islamique (Rub el Hizb) -->
+      <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-[0_0_25px_rgba(229,193,88,0.6)]">
+        <defs>
+          <linearGradient id="sealGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#B38A2E"/>
+            <stop offset="35%" stop-color="#FFF2C2"/>
+            <stop offset="65%" stop-color="#D4AF37"/>
+            <stop offset="100%" stop-color="#8C6715"/>
+          </linearGradient>
+          <radialGradient id="sealInner" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#173873"/>
+            <stop offset="100%" stop-color="#050C20"/>
+          </radialGradient>
+        </defs>
+        <rect x="24" y="24" width="92" height="92" rx="6" fill="url(#sealGold)" stroke="#FFF6D6" stroke-width="1"/>
+        <rect x="24" y="24" width="92" height="92" rx="6" transform="rotate(45 70 70)" fill="url(#sealGold)" stroke="#FFF6D6" stroke-width="1"/>
+        <circle cx="70" cy="70" r="46" fill="url(#sealInner)" stroke="#FFF6D6" stroke-width="1.5"/>
+        <circle cx="70" cy="70" r="40" fill="none" stroke="url(#sealGold)" stroke-width="1" stroke-dasharray="2.5 3"/>
+      </svg>
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span class="font-royal text-[13px] font-bold tracking-[0.22em] gold-foil-text">AQIQA</span>
+        <span class="font-ar-title text-base font-bold text-[#F8E7B9] leading-none mt-1">عقيقة</span>
+        <span class="text-[9px] uppercase tracking-[0.2em] text-[#F8E7B9]/80 mt-1.5">H &amp; M</span>
+      </div>
+    </button>
+
+    <div class="mt-8 text-center space-y-1.5">
+      <p class="font-royal text-xs sm:text-sm uppercase tracking-[0.3em] text-[#F8E7B9]">
+        Appuyez pour ouvrir
+      </p>
+      <p class="font-ar-body text-sm text-[#E5C158]/90">
+        اضغط على الختم لفتح الدعوة
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== 2. CONTENU PRINCIPAL (NUIT ROYALE) ==================== -->
+  <main class="relative z-10 w-full max-w-2xl mx-auto px-4 pt-20 pb-16 space-y-7">
+
+    <!-- Lanternes marocaines suspendues en haut -->
+    <div class="relative h-24 sm:h-28 w-full flex justify-between items-start px-3 sm:px-8 -mb-14 pointer-events-none">
+      <!-- Lanterne Gauche -->
+      <svg class="lantern-swing-left w-12 sm:w-14 h-28 drop-shadow-[0_0_18px_rgba(229,193,88,0.55)]" viewBox="0 0 60 130" fill="none">
+        <line x1="30" y1="0" x2="30" y2="45" stroke="#E5C158" stroke-width="1.5"/>
+        <path d="M22 45 L38 45 L34 55 L26 55 Z" fill="#D4AF37"/>
+        <path d="M18 55 Q30 42 42 55 L46 86 Q30 100 14 86 Z" fill="rgba(248,231,185,0.22)" stroke="#E5C158" stroke-width="1.8"/>
+        <circle cx="30" cy="72" r="7" fill="#FFF3C4" opacity="0.85"/>
+        <path d="M24 94 L36 94 L30 112 Z" fill="#D4AF37"/>
+      </svg>
+      <!-- Lanterne Droite -->
+      <svg class="lantern-swing-right w-10 sm:w-12 h-24 drop-shadow-[0_0_16px_rgba(229,193,88,0.5)]" viewBox="0 0 60 130" fill="none">
+        <line x1="30" y1="0" x2="30" y2="38" stroke="#E5C158" stroke-width="1.5"/>
+        <path d="M22 38 L38 38 L34 48 L26 48 Z" fill="#D4AF37"/>
+        <path d="M18 48 Q30 35 42 48 L46 79 Q30 93 14 79 Z" fill="rgba(248,231,185,0.22)" stroke="#E5C158" stroke-width="1.8"/>
+        <circle cx="30" cy="65" r="7" fill="#FFF3C4" opacity="0.85"/>
+        <path d="M24 87 L36 87 L30 105 Z" fill="#D4AF37"/>
+      </svg>
+    </div>
+
+    <!-- ===== HERO CARD ===== -->
+    <section id="hero-card" class="velvet-card reveal rounded-[2rem] px-5 sm:px-10 py-10 sm:py-12 text-center">
+      <!-- Croissant royal -->
+      <div class="flex justify-center mb-3">
+        <svg class="w-10 h-10 text-[#F8E7B9] drop-shadow-[0_0_12px_rgba(229,193,88,0.65)]" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+        </svg>
+      </div>
+
+      <h2 class="font-ar-title text-3xl sm:text-4xl font-bold gold-foil-text leading-relaxed">
+        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+      </h2>
+
+      <div class="royal-divider">
+        <span class="text-[#E5C158] text-sm">✦</span>
+      </div>
+
+      <!-- Version Arabe -->
+      <div class="lang-ar space-y-3" dir="rtl">
+        <p class="font-ar-body text-xs sm:text-sm tracking-wide text-[#F8E7B9]/85">
+          بِفَضْلِ اللَّهِ وَنِعْمَتِهِ
+        </p>
+        <p class="font-ar-body text-base text-slate-200">
+          تتشرف عائلة السيد والسيدة
+        </p>
+        <h1 class="font-ar-title text-4xl sm:text-5xl font-bold gold-foil-text py-1">
+          حَمَّان <span class="text-[#F8E7B9] mx-1 text-3xl">&amp;</span> مَرْيَامَا
+        </h1>
+        <p class="font-ar-body text-sm sm:text-base text-slate-200 leading-relaxed max-w-md mx-auto">
+          بدعوتكم بكل فرح وسرور لحضور حفل <strong class="text-[#F8E7B9]">العقيقة (السبوع)</strong> لمولودهما الجديد (<strong class="text-[#F8E7B9]">ذكر</strong>).
+        </p>
+        <p class="inline-block px-4 py-1.5 rounded-full bg-[#E5C158]/10 border border-[#E5C158]/35 font-ar-body text-xs text-[#F8E7B9]">
+          عملاً بالسنة النبوية، سيُعلن عن اسم المولود يوم العقيقة إن شاء الله
+        </p>
+      </div>
+
+      <!-- Séparateur bilingue -->
+      <div class="royal-divider my-6">
+        <span class="text-[#E5C158] text-xs">❖</span>
+      </div>
+
+      <!-- Version Française -->
+      <div class="lang-fr space-y-3">
+        <p class="text-[11px] uppercase tracking-[0.28em] text-[#F8E7B9]/85">
+          Avec la grâce et la bénédiction d'Allah
+        </p>
+        <p class="text-sm text-slate-200">
+          La famille de
+        </p>
+        <h1 class="font-royal text-3xl sm:text-4xl font-bold gold-foil-text tracking-wider">
+          Hamane <span class="text-[#F8E7B9] font-fr-title italic font-normal">&amp;</span> Mariama
+        </h1>
+        <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed max-w-md mx-auto">
+          a l'immense joie de vous convier au baptême islamique (<strong class="text-[#F8E7B9]">Aqiqa</strong>) de leur nouveau-né, un petit <strong class="text-[#F8E7B9]">garçon</strong>.
+        </p>
+        <p class="inline-block px-4 py-1.5 rounded-full bg-[#E5C158]/10 border border-[#E5C158]/35 text-[11px] italic text-[#F8E7B9]">
+          Le prénom du bébé sera révélé le jour de la Aqiqa, Incha'Allah.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== COMPTE À REBOURS 3D ===== -->
+    <section class="reveal space-y-3 text-center">
+      <div>
+        <p class="lang-ar font-ar-title text-xl text-[#F8E7B9]" dir="rtl">العد التنازلي ليوم العقيقة</p>
+        <p class="lang-fr font-royal text-xs uppercase tracking-[0.26em] text-[#F8E7B9]">Compte à rebours</p>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2.5 sm:gap-4">
+        <div class="countdown-tile rounded-2xl py-4 px-1">
+          <div id="cd-days" class="font-royal text-2xl sm:text-4xl font-bold gold-foil-text leading-none">00</div>
+          <div class="lang-fr text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-300 mt-2">Jours</div>
+          <div class="lang-ar font-ar-body text-[11px] text-[#F8E7B9]/85 mt-0.5">أيام</div>
+        </div>
+        <div class="countdown-tile rounded-2xl py-4 px-1">
+          <div id="cd-hours" class="font-royal text-2xl sm:text-4xl font-bold gold-foil-text leading-none">00</div>
+          <div class="lang-fr text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-300 mt-2">Heures</div>
+          <div class="lang-ar font-ar-body text-[11px] text-[#F8E7B9]/85 mt-0.5">ساعات</div>
+        </div>
+        <div class="countdown-tile rounded-2xl py-4 px-1">
+          <div id="cd-minutes" class="font-royal text-2xl sm:text-4xl font-bold gold-foil-text leading-none">00</div>
+          <div class="lang-fr text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-300 mt-2">Min</div>
+          <div class="lang-ar font-ar-body text-[11px] text-[#F8E7B9]/85 mt-0.5">دقائق</div>
+        </div>
+        <div class="countdown-tile rounded-2xl py-4 px-1">
+          <div id="cd-seconds" class="font-royal text-2xl sm:text-4xl font-bold gold-foil-text leading-none">00</div>
+          <div class="lang-fr text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-300 mt-2">Sec</div>
+          <div class="lang-ar font-ar-body text-[11px] text-[#F8E7B9]/85 mt-0.5">ثوانٍ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CARTE DOU'A & BÉNÉDICTION ===== -->
+    <section class="velvet-card reveal rounded-[2rem] px-6 sm:px-9 py-8 text-center space-y-4">
+      <div class="space-y-1">
+        <p class="lang-ar font-ar-title text-2xl gold-foil-text" dir="rtl">دعاء للمولود المبارك</p>
+        <p class="lang-fr font-royal text-xs uppercase tracking-[0.26em] text-[#F8E7B9]">Dou'a &amp; Bénédiction</p>
+      </div>
+
+      <p class="lang-ar font-ar-title text-xl sm:text-2xl text-white leading-[2.1]" dir="rtl">
+        « بَارَكَ اللَّهُ لَكُمَا فِي الْمَوْهُوبِ لَكُمَا، وَشَكَرْتُمَا الْوَاهِبَ، وَبَلَغَ أَشُدَّهُ، وَرُزِقْتُمَا بِرَّهُ »
+      </p>
+
+      <div class="royal-divider my-2">
+        <span class="text-[#E5C158] text-xs">✦</span>
+      </div>
+
+      <p class="lang-fr text-xs sm:text-sm italic text-slate-200 leading-relaxed max-w-lg mx-auto">
+        « Qu'Allah vous bénisse dans ce qu'Il vous a offert, que vous remerciiez Celui qui vous l'a donné, qu'il atteigne la plénitude de sa force et qu'Il vous accorde sa bienfaisance. »
+      </p>
+    </section>
+
+    <!-- ===== PROGRAMME & LOCALISATION ===== -->
+    <section class="velvet-card reveal rounded-[2rem] px-6 sm:px-9 py-8 space-y-6 text-center">
+      <div>
+        <p class="lang-ar font-ar-title text-2xl gold-foil-text" dir="rtl">تفاصيل الحفل والمكان</p>
+        <p class="lang-fr font-royal text-sm uppercase tracking-[0.24em] text-[#F8E7B9]">Date, Lieu &amp; Programme</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Date -->
+        <div class="rounded-2xl p-4 bg-[#040918]/55 border border-[#E5C158]/30 space-y-1">
+          <div class="text-[#F8E7B9] text-lg">🗓</div>
+          <p class="lang-fr text-[10px] uppercase tracking-widest text-[#E5C158]">Date &amp; Heure</p>
+          <p class="lang-ar font-ar-body text-xs text-[#E5C158]" dir="rtl">التاريخ والوقت</p>
+          <p id="ui-date-fr" class="lang-fr font-semibold text-sm text-white"></p>
+          <p id="ui-date-ar" class="lang-ar font-ar-body font-bold text-sm text-white" dir="rtl"></p>
+        </div>
+
+        <!-- Lieu -->
+        <div class="rounded-2xl p-4 bg-[#040918]/55 border border-[#E5C158]/30 space-y-1">
+          <div class="text-[#F8E7B9] text-lg">📍</div>
+          <p class="lang-fr text-[10px] uppercase tracking-widest text-[#E5C158]">Lieu</p>
+          <p class="lang-ar font-ar-body text-xs text-[#E5C158]" dir="rtl">المكان</p>
+          <p id="ui-location-fr" class="lang-fr font-semibold text-sm text-white"></p>
+          <p id="ui-location-ar" class="lang-ar font-ar-body font-bold text-sm text-white" dir="rtl"></p>
+        </div>
+      </div>
+
+      <!-- Dress code -->
+      <div class="rounded-xl p-3 bg-[#E5C158]/10 border border-[#E5C158]/25 text-xs text-[#F8E7B9]/95">
+        <span class="lang-fr">✨ Tenue traditionnelle ou élégante souhaitée (Blanc, Or ou Bleu).</span>
+        <span class="lang-ar font-ar-body" dir="rtl">✨ يُفضَّل الزي التقليدي أو الأنيق (الأبيض، الذهبي أو الأزرق).</span>
+      </div>
+
+      <!-- Boutons Itinéraire & Calendrier -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+        <a id="maps-btn" href="#" target="_blank" rel="noopener noreferrer"
+           class="w-full sm:w-auto px-6 py-3 rounded-full bg-gold-metallic text-[#061028] font-semibold text-xs tracking-wide shadow-[0_0_20px_rgba(229,193,88,0.35)] hover:brightness-110 active:scale-95 transition flex items-center justify-center gap-2">
+          <span>Itinéraire Google Maps</span>
+          <span class="opacity-60">•</span>
+          <span class="font-ar-body font-bold">الخريطة</span>
+        </a>
+        <button id="calendar-btn" type="button"
+                class="w-full sm:w-auto px-6 py-3 rounded-full border border-[#E5C158]/55 text-[#F8E7B9] hover:bg-[#E5C158]/15 active:scale-95 transition text-xs font-medium flex items-center justify-center gap-2 cursor-pointer">
+          <span>Ajouter au calendrier</span>
+          <span class="opacity-50">•</span>
+          <span class="font-ar-body">التقويم</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== CONFIRMATION RSVP WHATSAPP ===== -->
+    <section class="velvet-card reveal rounded-[2rem] px-6 sm:px-9 py-8">
+      <div class="text-center mb-6 space-y-1">
+        <p class="lang-ar font-ar-title text-2xl gold-foil-text" dir="rtl">تأكيد الحضور عبر واتساب</p>
+        <p class="lang-fr font-royal text-sm uppercase tracking-[0.24em] text-[#F8E7B9]">Confirmer votre présence</p>
+        <p class="lang-fr text-xs text-slate-300">Votre réponse sera envoyée directement sur le WhatsApp de la famille.</p>
+        <p class="lang-ar font-ar-body text-xs text-slate-300" dir="rtl">سيتم إرسال تأكيدكم مباشرة إلى واتساب العائلة</p>
+      </div>
+
+      <form id="rsvp-form" class="space-y-4 dir-switch">
+        <div>
+          <label for="guest-name" class="block text-xs font-medium text-[#F8E7B9] mb-1.5">
+            <span class="lang-fr">Nom complet *</span>
+            <span class="lang-ar font-ar-body">الاسم الكامل *</span>
+          </label>
+          <input id="guest-name" type="text" required placeholder="Ex: Moussa Ibrahim / موسى إبراهيم"
+                 class="w-full px-4 py-3 rounded-xl bg-[#040918]/70 border border-[#E5C158]/35 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#E5C158]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="guest-phone" class="block text-xs font-medium text-[#F8E7B9] mb-1.5">
+              <span class="lang-fr">Téléphone (optionnel)</span>
+              <span class="lang-ar font-ar-body">رقم الهاتف (اختياري)</span>
+            </label>
+            <input id="guest-phone" type="tel" placeholder="+227 ..."
+                   class="w-full px-4 py-3 rounded-xl bg-[#040918]/70 border border-[#E5C158]/35 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#E5C158]" />
+          </div>
+
+          <div>
+            <span class="block text-xs font-medium text-[#F8E7B9] mb-1.5">
+              <span class="lang-fr">Nombre de personnes</span>
+              <span class="lang-ar font-ar-body">عدد الأشخاص</span>
+            </span>
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#040918]/70 border border-[#E5C158]/35">
+              <button type="button" id="guests-minus" class="w-8 h-8 rounded-lg bg-[#E5C158]/20 text-[#F8E7B9] font-bold hover:bg-[#E5C158]/35 cursor-pointer">−</button>
+              <span id="guests-count" class="font-royal text-base font-bold text-white">1</span>
+              <button type="button" id="guests-plus" class="w-8 h-8 rounded-lg bg-[#E5C158]/20 text-[#F8E7B9] font-bold hover:bg-[#E5C158]/35 cursor-pointer">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="guest-wish" class="block text-xs font-medium text-[#F8E7B9] mb-1.5">
+            <span class="lang-fr">Un mot ou une dou'a pour le bébé (optionnel)</span>
+            <span class="lang-ar font-ar-body">كلمة أو دعاء للمولود (اختياري)</span>
+          </label>
+          <textarea id="guest-wish" rows="2" placeholder="Baraka Allahou fikoum..."
+                    class="w-full px-4 py-3 rounded-xl bg-[#040918]/70 border border-[#E5C158]/35 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#E5C158] resize-none"></textarea>
+        </div>
+
+        <button type="submit"
+                class="w-full py-3.5 px-6 rounded-xl bg-gold-metallic text-[#061028] font-bold text-sm tracking-wide shadow-[0_10px_28px_rgba(229,193,88,0.35)] hover:brightness-110 active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2">
+          <span class="lang-fr">Confirmer ma présence sur WhatsApp</span>
+          <span class="opacity-60">•</span>
+          <span class="lang-ar font-ar-body font-bold">تأكيد عبر واتساب</span>
+        </button>
+      </form>
+
+      <!-- Message de confirmation affiché après soumission -->
+      <div id="rsvp-confirm-box" class="hidden mt-4 rounded-2xl p-5 bg-[#E5C158]/15 border border-[#E5C158]/60 text-center space-y-2">
+        <p class="font-royal text-sm font-bold gold-foil-text">Baraka Allahou fik !</p>
+        <p class="text-xs text-slate-100 leading-relaxed">
+          WhatsApp va s'ouvrir avec votre message pré-rempli. Si ce n'est pas le cas, cliquez ci-dessous :
+        </p>
+        <a id="wa-fallback-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="inline-block mt-2 px-5 py-2 rounded-full bg-gold-metallic text-[#061028] text-xs font-bold">
+          Ouvrir WhatsApp
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== PIED DE PAGE & REVOIR L'ANIMATION ===== -->
+    <footer class="reveal text-center pt-4 pb-8 space-y-4">
+      <p class="font-ar-title text-xl gold-foil-text">بارك الله فيكم وجمعنا على خير</p>
+      <p class="font-royal text-[11px] uppercase tracking-[0.28em] text-[#F8E7B9]/75">
+        Hamane &amp; Mariama • Aqiqa
+      </p>
+      <button id="replay-intro-btn" type="button"
+              class="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#E5C158]/40 text-[#F8E7B9] text-xs hover:bg-[#E5C158]/15 transition cursor-pointer">
+        <span>↺</span>
+        <span class="lang-fr">Revoir l'animation d'ouverture</span>
+        <span class="lang-ar font-ar-body">إعادة العرض</span>
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION FACILE À MODIFIER (Mettez vos vraies infos ici plus tard)
+    // =========================================================================
+    const CONFIG = {
+      father: "Hamane",
+      mother: "Mariama",
+      eventDateISO: "2027-01-10T09:00:00", // Format: AAAA-MM-JJTHH:MM:SS
+      dateLabelFr: "Dimanche 10 Janvier 2027 à 09h00",
+      dateLabelAr: "الأحد 10 يناير 2027 - الساعة 09:00 صباحاً",
+      locationFr: "Domicile Familial • Tahoua, Niger",
+      locationAr: "منزل العائلة • طاوا، النيجر",
+      googleMapsUrl: "https://maps.google.com/?q=Tahoua,Niger",
+      whatsappNumber: "22700000000" // Sans le "+" ni espaces (ex: 22790123456)
+    };
+
+    // Injection des textes de configuration dans le DOM
+    document.getElementById("ui-date-fr").textContent = CONFIG.dateLabelFr;
+    document.getElementById("ui-date-ar").textContent = CONFIG.dateLabelAr;
+    document.getElementById("ui-location-fr").textContent = CONFIG.locationFr;
+    document.getElementById("ui-location-ar").textContent = CONFIG.locationAr;
+    document.getElementById("maps-btn").href = CONFIG.googleMapsUrl;
+
+    // =========================================================================
+    // MOTEUR AUDIO SYNTHÉTISÉ (WEB AUDIO API - AUCUN MP3 EXTERNE REQUIS)
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, startOffset, duration, volume = 0.08, type = "sine") {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    // Arpège harpe dorée à l'ouverture des portes du palais
+    function playPalaceOpenSound() {
+      const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((n, idx) => playTone(n, idx * 0.09, 1.8, 0.065, "triangle"));
+    }
+
+    // Petit son cristallin (changement de langue / boutons)
+    function playTapSound() {
+      playTone(880, 0, 0.25, 0.04, "sine");
+      playTone(1320, 0.04, 0.2, 0.025, "sine");
+    }
+
+    // Carillon festif pour la confirmation WhatsApp
+    function playCelebrationSound() {
+      const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      chord.forEach((n, i) => playTone(n, i * 0.08, 1.1, 0.06, "triangle"));
+    }
+
+    const soundBtn = document.getElementById("sound-toggle-btn");
+    const soundLabel = document.getElementById("sound-label");
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.classList.toggle("audio-on", soundEnabled);
+      soundBtn.classList.toggle("audio-off", !soundEnabled);
+      soundLabel.textContent = soundEnabled ? "Son" : "Muet";
+      if (soundEnabled) playTapSound();
+    });
+
+    // =========================================================================
+    // SÉLECTEUR DE LANGUE (FR / FR & AR / AR)
+    // =========================================================================
+    const langBtns = document.querySelectorAll(".lang-btn");
+    langBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        playTapSound();
+        document.body.setAttribute("data-lang", btn.dataset.setLang);
+        langBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    // =========================================================================
+    // ANIMATION DES PORTES 3D & REPLAY
+    // =========================================================================
+    const palaceStage = document.getElementById("palace-stage");
+    const sealWrapper = document.getElementById("seal-wrapper");
+    const portalGlow = document.getElementById("portal-glow");
+    const openBtn = document.getElementById("open-palace-btn");
+
+    function triggerPalaceOpen() {
+      playPalaceOpenSound();
+      sealWrapper.classList.add("burst");
+      portalGlow.classList.add("flash");
+      spawnGoldenBurst(window.innerWidth / 2, window.innerHeight / 2, 70);
+
+      setTimeout(() => {
+        palaceStage.classList.add("doors-open");
+      }, 220);
+
+      setTimeout(() => {
+        portalGlow.classList.remove("flash");
+        palaceStage.classList.add("stage-hidden");
+        document.querySelectorAll(".reveal").forEach(el => el.classList.add("visible"));
+      }, 1700);
+    }
+
+    openBtn.addEventListener("click", triggerPalaceOpen);
+
+    document.getElementById("replay-intro-btn").addEventListener("click", () => {
+      playTapSound();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      palaceStage.classList.remove("stage-hidden");
+      setTimeout(() => {
+        palaceStage.classList.remove("doors-open");
+        sealWrapper.classList.remove("burst");
+      }, 120);
+    });
+
+    // =========================================================================
+    // COMPTE À REBOURS EN TEMPS RÉEL
+    // =========================================================================
+    const targetMs = new Date(CONFIG.eventDateISO).getTime();
+
+    function updateCountdown() {
+      const diff = targetMs - Date.now();
+      if (diff <= 0) {
+        ["cd-days", "cd-hours", "cd-minutes", "cd-seconds"].forEach(id => {
+          document.getElementById(id).textContent = "00";
+        });
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-minutes").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-seconds").textContent = String(s).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // =========================================================================
+    // AJOUTER AU CALENDRIER (.ICS)
+    // =========================================================================
+    document.getElementById("calendar-btn").addEventListener("click", () => {
+      playTapSound();
+      const start = new Date(CONFIG.eventDateISO);
+      const end = new Date(start.getTime() + 4 * 3600000);
+      const fmt = (dt) => dt.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "BEGIN:VEVENT",
+        `SUMMARY:Aqiqa - Baptême du fils de ${CONFIG.father} & ${CONFIG.mother}`,
+        `DTSTART:${fmt(start)}`,
+        `DTEND:${fmt(end)}`,
+        `LOCATION:${CONFIG.locationFr}`,
+        "DESCRIPTION:Invitation au baptême islamique (Aqiqa).",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "aqiqa-hamane-mariama.ics";
+      link.click();
+    });
+
+    // =========================================================================
+    // FORMULAIRE RSVP WHATSAPP + FEUX D'ARTIFICE DORÉS
+    // =========================================================================
+    let guestCount = 1;
+    const countEl = document.getElementById("guests-count");
+    document.getElementById("guests-minus").addEventListener("click", () => {
+      if (guestCount > 1) {
+        guestCount--;
+        countEl.textContent = guestCount;
+        playTapSound();
+      }
+    });
+    document.getElementById("guests-plus").addEventListener("click", () => {
+      if (guestCount < 15) {
+        guestCount++;
+        countEl.textContent = guestCount;
+        playTapSound();
+      }
+    });
+
+    document.getElementById("rsvp-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      playCelebrationSound();
+      spawnGoldenBurst(window.innerWidth / 2, window.innerHeight * 0.6, 85);
+
+      const name = document.getElementById("guest-name").value.trim();
+      const phone = document.getElementById("guest-phone").value.trim();
+      const wish = document.getElementById("guest-wish").value.trim();
+
+      let msg = `As-salamou alaykoum ${CONFIG.father} & ${CONFIG.mother} !\n`;
+      msg += `Je confirme ma présence à la Aqiqa (baptême de votre garçon) Incha'Allah.\n`;
+      msg += `• Nom : ${name}\n`;
+      msg += `• Nombre de personnes : ${guestCount}\n`;
+      if (phone) msg += `• Téléphone : ${phone}\n`;
+      if (wish) msg += `• Dou'a / Message : ${wish}\n`;
+      msg += `\nبارك الله لكم في الموهوب لكم.`;
+
+      const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+      document.getElementById("wa-fallback-link").href = waUrl;
+      document.getElementById("rsvp-confirm-box").classList.remove("hidden");
+
+      setTimeout(() => {
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      }, 650);
+    });
+
+    // =========================================================================
+    // CANVAS 1 : CIEL ÉTOILÉ SCINTILLANT & POUSSIÈRE D'OR
+    // =========================================================================
+    const starsCanvas = document.getElementById("stars-canvas");
+    const sCtx = starsCanvas.getContext("2d");
+    let stars = [];
+
+    function resizeCanvases() {
+      starsCanvas.width = window.innerWidth;
+      starsCanvas.height = window.innerHeight;
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 75 }, () => ({
+        x: Math.random() * starsCanvas.width,
+        y: Math.random() * starsCanvas.height,
+        r: Math.random() * 1.8 + 0.4,
+        speed: Math.random() * 0.22 + 0.05,
+        phase: Math.random() * Math.PI * 2,
+        gold: Math.random() > 0.35
+      }));
+    }
+
+    // =========================================================================
+    // CANVAS 2 : CONFETTIS / ÉTINCELLES DORÉES (OUVERTURE & RSVP)
+    // =========================================================================
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fCtx = fxCanvas.getContext("2d");
+    let sparks = [];
+
+    function spawnGoldenBurst(x, y, count = 60) {
+      const palette = ["#FFF6D6", "#E5C158", "#F8E7B9", "#C59B27"];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = Math.random() * 7 + 2;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity - 1.5,
+          size: Math.random() * 4 + 1.5,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          alpha: 1,
+          decay: Math.random() * 0.015 + 0.01
+        });
+      }
+    }
+
+    function animate() {
+      // Ciel étoilé
+      sCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      const t = Date.now() * 0.002;
+      for (const st of stars) {
+        st.y -= st.speed;
+        if (st.y < -5) {
+          st.y = starsCanvas.height + 5;
+          st.x = Math.random() * starsCanvas.width;
+        }
+        const alpha = 0.25 + 0.65 * Math.abs(Math.sin(t + st.phase));
+        sCtx.beginPath();
+        sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        sCtx.fillStyle = st.gold ? `rgba(248, 231, 185, ${alpha})` : `rgba(200, 220, 255, ${alpha})`;
+        sCtx.fill();
+      }
+
+      // Étincelles d'explosion
+      fCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.09; // gravité douce
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        fCtx.save();
+        fCtx.globalAlpha = p.alpha;
+        fCtx.fillStyle = p.color;
+        fCtx.shadowColor = "#E5C158";
+        fCtx.shadowBlur = 10;
+        fCtx.beginPath();
+        fCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fCtx.fill();
+        fCtx.restore();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", resizeCanvases);
+    resizeCanvases();
+    animate();
+
+    // =========================================================================
+    // RÉVÉLATION AU DÉFILEMENT (INTERSECTION OBSERVER)
+    // =========================================================================
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
